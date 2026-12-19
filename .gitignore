@@ -26,7 +26,12 @@ scantailor-experimental-cli.exe
 scantailor-experimental.exe
 
 # Packaged Windows releases (publish via GitHub Releases, not git)
+dist/
 scantailor-pdf-plus-*-windows-x64.zip
 scantailor-pdf-plus-*-windows-x64-setup.exe
 scantailor-*-windows-x64.zip
 scantailor-*-windows-x64-setup.exe
+old/
+deploy.ps1
+build.ps1
+release.ps1

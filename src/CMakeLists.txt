@@ -134,7 +134,6 @@ SET(
     RelinkingListView.cpp RelinkingListView.h
     RelinkingDialog.cpp RelinkingDialog.h
     SettingsDialog.cpp SettingsDialog.h
-    PdfExportDialog.cpp PdfExportDialog.h
     LoadFilesStatusDialog.cpp LoadFilesStatusDialog.h
     ProjectCreationContext.cpp ProjectCreationContext.h
     ProjectOpeningContext.cpp ProjectOpeningContext.h
@@ -217,7 +216,7 @@ ENDIF()
 
 TARGET_LINK_LIBRARIES(
     scantailor-experimental
-    acceleration page_layout output
+    acceleration page_layout output pdf_export
     fix_orientation page_split deskew select_content stcore
     dewarping zones interaction imageproc math foundation
     ${EXTRA_LIBS}
@@ -237,7 +236,7 @@ ENDIF()
 
 TARGET_LINK_LIBRARIES(
     scantailor-experimental-cli
-    acceleration page_layout output
+    acceleration page_layout output pdf_export
     fix_orientation page_split deskew select_content stcore
     dewarping zones interaction imageproc math foundation
     ${EXTRA_LIBS}

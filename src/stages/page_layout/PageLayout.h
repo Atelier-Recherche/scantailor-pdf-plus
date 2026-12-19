@@ -70,6 +70,16 @@ public:
      * This method incorporates that scaling factor into the provided transform.
      */
     void absorbScalingIntoTransform(imageproc::AbstractImageTransform& transform) const;
+
+    double scaleFactorX() const
+    {
+        return m_scaleFactor_X;
+    }
+
+    double scaleFactorY() const
+    {
+        return m_scaleFactor_Y;
+    }
 private:
     /** Content rectangle, in transformed coordinates. */
     QRectF m_innerRect;

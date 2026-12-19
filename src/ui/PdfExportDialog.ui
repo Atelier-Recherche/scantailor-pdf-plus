@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>480</width>
-    <height>260</height>
+    <width>520</width>
+    <height>420</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -36,11 +36,11 @@
     </layout>
    </item>
    <item>
-    <widget class="QGroupBox" name="compressionGroup">
+    <widget class="QGroupBox" name="pageSizeGroup">
      <property name="title">
-      <string>Compression</string>
+      <string>Page size</string>
      </property>
-     <layout class="QFormLayout" name="formLayout">
+     <layout class="QFormLayout" name="pageSizeLayout">
       <item row="0" column="0">
        <widget class="QLabel" name="dpiLabel">
         <property name="text">
@@ -50,6 +50,9 @@
       </item>
       <item row="0" column="1">
        <widget class="QSpinBox" name="dpiSpin">
+        <property name="toolTip">
+         <string>Declared pixels per inch. Higher DPI → smaller physical page. Does not resample the image.</string>
+        </property>
         <property name="minimum">
          <number>72</number>
         </property>
@@ -65,13 +68,84 @@
        </widget>
       </item>
       <item row="1" column="0">
+       <widget class="QLabel" name="scaleLabel">
+        <property name="text">
+         <string>Page scale:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QSpinBox" name="scaleSpin">
+        <property name="toolTip">
+         <string>Extra multiplier on the declared physical page size. 50% = half size, 200% = double size.</string>
+        </property>
+        <property name="suffix">
+         <string>%</string>
+        </property>
+        <property name="minimum">
+         <number>10</number>
+        </property>
+        <property name="maximum">
+         <number>400</number>
+        </property>
+        <property name="singleStep">
+         <number>10</number>
+        </property>
+        <property name="value">
+         <number>100</number>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="0" colspan="2">
+       <widget class="QLabel" name="sizePreviewLabel">
+        <property name="text">
+         <string>Estimated page size: —</string>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="0" colspan="2">
+       <widget class="QLabel" name="sizeWarningLabel">
+        <property name="styleSheet">
+         <string notr="true">color: #b00020;</string>
+        </property>
+        <property name="text">
+         <string/>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="0" colspan="2">
+       <widget class="QLabel" name="pageSizeHintLabel">
+        <property name="text">
+         <string>DPI and scale only change the declared physical size (print / OCR). Fit-to-page viewers look the same on screen; the file size barely changes.</string>
+        </property>
+        <property name="wordWrap">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="compressionGroup">
+     <property name="title">
+      <string>Compression</string>
+     </property>
+     <layout class="QFormLayout" name="formLayout">
+      <item row="0" column="0">
        <widget class="QLabel" name="qualityLabel">
         <property name="text">
          <string>JPEG quality:</string>
         </property>
        </widget>
       </item>
-      <item row="1" column="1">
+      <item row="0" column="1">
        <widget class="QSpinBox" name="qualitySpin">
         <property name="minimum">
          <number>1</number>
@@ -87,14 +161,14 @@
         </property>
        </widget>
       </item>
-      <item row="2" column="0">
+      <item row="1" column="0">
        <widget class="QLabel" name="colorLabel">
         <property name="text">
          <string>Color mode:</string>
         </property>
        </widget>
       </item>
-      <item row="2" column="1">
+      <item row="1" column="1">
        <widget class="QComboBox" name="colorCombo">
         <item>
          <property name="text">

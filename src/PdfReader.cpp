@@ -2,6 +2,7 @@
 #include "config.h"
 #include <QFile>
 #include <QFileInfo>
+#include <QSizeF>
 #include <QtGlobal>
 
 #ifdef ENABLE_PDF_INPUT
@@ -75,9 +76,10 @@ PdfReader::readImage(QString const& file_path, int const page_num)
         return QImage();
     }
 
+    double const pixels_per_point = renderPixelsPerPoint();
     QSize const render_size(
-        qMax(1, qRound(points_size.width() * 2.0)),
-        qMax(1, qRound(points_size.height() * 2.0))
+        qMax(1, qRound(points_size.width() * pixels_per_point)),
+        qMax(1, qRound(points_size.height() * pixels_per_point))
     );
 
     QPdfDocumentRenderOptions options;
@@ -86,5 +88,37 @@ PdfReader::readImage(QString const& file_path, int const page_num)
     Q_UNUSED(file_path);
     Q_UNUSED(page_num);
     return QImage();
+#endif
+}
+
+double
+PdfReader::renderPixelsPerPoint()
+{
+    return 2.0;
+}
+
+QSizeF
+PdfReader::pagePointSize(QString const& file_path, int const page_num)
+{
+#if defined(ENABLE_PDF_INPUT) && (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
+    if (page_num < 0)
+    {
+        return QSizeF();
+    }
+
+    QPdfDocument document;
+    if (document.load(file_path) != QPdfDocument::Error::None)
+    {
+        return QSizeF();
+    }
+    if (page_num >= document.pageCount())
+    {
+        return QSizeF();
+    }
+    return document.pagePointSize(page_num);
+#else
+    Q_UNUSED(file_path);
+    Q_UNUSED(page_num);
+    return QSizeF();
 #endif
 }

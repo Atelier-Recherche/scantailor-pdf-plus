@@ -86,6 +86,10 @@
 #include "stages/output/Filter.h"
 #include "stages/output/Task.h"
 #include "stages/output/CacheDrivenTask.h"
+#include "stages/pdf_export/Filter.h"
+#include "stages/pdf_export/Task.h"
+#include "stages/pdf_export/CacheDrivenTask.h"
+#include "stages/pdf_export/Settings.h"
 
 
 
@@ -117,6 +121,16 @@ ConsoleBatch::ConsoleBatch(std::vector<ImageFileInfo> const& images, QString con
     }
     m_ptrThumbnailCache = Utils::createThumbnailCache(output_directory, accel_ops);
     m_outFileNameGen = OutputFileNameGenerator(m_ptrDisambiguator, output_directory, m_ptrPages->layoutDirection());
+#ifdef ENABLE_PDF_EXPORT
+    if (m_ptrStages->pdfExportFilterIdx() >= 0)
+    {
+        m_ptrStages->pdfExportFilter()->setExportContext(
+            m_ptrPages, m_outFileNameGen,
+            m_ptrStages->outputFilter()->getSettings(),
+            m_ptrStages->pageLayoutFilter()->getSettings()
+        );
+    }
+#endif
 }
 
 ConsoleBatch::ConsoleBatch(::QString const project_file)
@@ -163,14 +177,23 @@ ConsoleBatch::ConsoleBatch(::QString const project_file)
     std::shared_ptr<AcceleratableOperations> accel_ops;
     if (m_pAccelerationProvider) {
         try {
-            // Use public interface to get operations
-            accel_ops = std::shared_ptr<AcceleratableOperations>();
+            accel_ops = m_pAccelerationProvider->getOperations();
         } catch (...) {
             std::cerr << "Warning: Failed to get acceleration operations, using non-accelerated mode." << std::endl;
         }
     }
     m_ptrThumbnailCache = Utils::createThumbnailCache(output_directory, accel_ops);
     m_outFileNameGen = OutputFileNameGenerator(m_ptrDisambiguator, output_directory, m_ptrPages->layoutDirection());
+#ifdef ENABLE_PDF_EXPORT
+    if (m_ptrStages->pdfExportFilterIdx() >= 0)
+    {
+        m_ptrStages->pdfExportFilter()->setExportContext(
+            m_ptrPages, m_outFileNameGen,
+            m_ptrStages->outputFilter()->getSettings(),
+            m_ptrStages->pageLayoutFilter()->getSettings()
+        );
+    }
+#endif
 }
 
 
@@ -185,15 +208,26 @@ ConsoleBatch::createCompositeTask(
     IntrusivePtr<select_content::Task> select_content_task;
     IntrusivePtr<page_layout::Task> page_layout_task;
     IntrusivePtr<output::Task> output_task;
+    IntrusivePtr<pdf_export::Task> pdf_export_task;
 
     if (batch)
     {
         debug = false;
     }
+#ifdef ENABLE_PDF_EXPORT
+    if (m_ptrStages->pdfExportFilterIdx() >= 0
+        && last_filter_idx >= m_ptrStages->pdfExportFilterIdx())
+    {
+        pdf_export_task = m_ptrStages->pdfExportFilter()->createTask(
+                              page.id(), m_ptrThumbnailCache, m_outFileNameGen, batch
+                          );
+        debug = false;
+    }
+#endif
     if (last_filter_idx >= m_ptrStages->outputFilterIdx())
     {
         output_task = m_ptrStages->outputFilter()->createTask(
-                          page.id(), m_ptrThumbnailCache, m_outFileNameGen, batch, debug
+                          page.id(), pdf_export_task, m_ptrThumbnailCache, m_outFileNameGen, batch, debug
                       );
         debug = false;
     }
@@ -237,8 +271,7 @@ ConsoleBatch::createCompositeTask(
     std::shared_ptr<AcceleratableOperations> accel_ops;
     if (m_pAccelerationProvider) {
         try {
-            // Use public interface to get operations
-            accel_ops = std::shared_ptr<AcceleratableOperations>();
+            accel_ops = m_pAccelerationProvider->getOperations();
         } catch (...) {
             std::cerr << "Warning: Failed to get acceleration operations, using non-accelerated mode." << std::endl;
         }
@@ -300,15 +333,45 @@ ConsoleBatch::process()
     if (endFilterIdx >= m_ptrStages->outputFilterIdx())
     {
         PageSequence const ordered_pages(m_ptrPages->toPageSequence(PAGE_VIEW));
-        QString const pdf_path(
-            PdfAssembler::defaultOutputPath(ordered_pages, m_outFileNameGen)
+        PdfExportOptions options(PdfExportOptions::fromSettings());
+        QString pdf_path(PdfAssembler::defaultOutputPath(ordered_pages, m_outFileNameGen));
+        if (m_ptrStages->pdfExportFilterIdx() >= 0)
+        {
+            options = m_ptrStages->pdfExportFilter()->getSettings()->options();
+            QString const stored_path(m_ptrStages->pdfExportFilter()->getSettings()->outputPath());
+            if (!stored_path.isEmpty())
+            {
+                pdf_path = stored_path;
+            }
+        }
+        QString error_msg;
+        IntrusivePtr<pdf_export::Filter> const pdf_filter(
+            m_ptrStages->pdfExportFilter()
         );
-        PdfAssembler::exportMultipage(
+        bool const ok = PdfAssembler::exportMultipage(
             ordered_pages,
             m_outFileNameGen,
             pdf_path,
-            PdfExportOptions::fromSettings()
+            options,
+            &error_msg,
+            PdfAssembler::ProgressFn(),
+            [pdf_filter](PageId const& page_id)
+            {
+                return pdf_filter
+                    ? pdf_filter->outputDensity(page_id)
+                    : PdfPixelDensity();
+            }
         );
+        if (ok)
+        {
+            std::cout << "PDF exported: " << pdf_path.toLocal8Bit().constData() << "\n";
+        }
+        else
+        {
+            std::cerr << "PDF export failed: "
+                      << (error_msg.isEmpty() ? "unknown error" : error_msg.toLocal8Bit().constData())
+                      << "\n";
+        }
     }
 #endif
 }

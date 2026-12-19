@@ -37,6 +37,12 @@ class ThumbnailPixmapCache;
 class OutputFileNameGenerator;
 class QString;
 
+namespace pdf_export
+{
+class Task;
+class CacheDrivenTask;
+}
+
 namespace output
 {
 
@@ -76,11 +82,13 @@ public:
 
     IntrusivePtr<Task> createTask(
         PageId const& page_id,
+        IntrusivePtr<pdf_export::Task> const& next_task,
         IntrusivePtr<ThumbnailPixmapCache> const& thumbnail_cache,
         OutputFileNameGenerator const& out_file_name_gen,
         bool batch, bool debug);
 
     IntrusivePtr<CacheDrivenTask> createCacheDrivenTask(
+        IntrusivePtr<pdf_export::CacheDrivenTask> const& next_task,
         OutputFileNameGenerator const& out_file_name_gen);
 
     OptionsWidget* optionsWidget()

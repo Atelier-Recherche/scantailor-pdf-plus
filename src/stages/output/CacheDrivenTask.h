@@ -40,6 +40,11 @@ namespace page_layout
 class PageLayout;
 }
 
+namespace pdf_export
+{
+class CacheDrivenTask;
+}
+
 namespace output
 {
 
@@ -50,6 +55,7 @@ class CacheDrivenTask : public RefCountable
     DECLARE_NON_COPYABLE(CacheDrivenTask)
 public:
     CacheDrivenTask(
+        IntrusivePtr<pdf_export::CacheDrivenTask> const& next_task,
         IntrusivePtr<Settings> const& settings,
         OutputFileNameGenerator const& out_file_name_gen);
 
@@ -67,6 +73,7 @@ private:
         QRectF const& content_rect, QRectF const& outer_rect,
         AbstractFilterDataCollector* collector);
 
+    IntrusivePtr<pdf_export::CacheDrivenTask> m_ptrNextTask;
     IntrusivePtr<Settings> m_ptrSettings;
     OutputFileNameGenerator m_outFileNameGen;
 };

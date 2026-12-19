@@ -35,6 +35,7 @@
 #include "Utils.h"
 #include "filter_dc/AbstractFilterDataCollector.h"
 #include "filter_dc/ThumbnailCollector.h"
+#include "stages/pdf_export/CacheDrivenTask.h"
 
 using namespace imageproc;
 
@@ -42,9 +43,11 @@ namespace output
 {
 
 CacheDrivenTask::CacheDrivenTask(
+    IntrusivePtr<pdf_export::CacheDrivenTask> const& next_task,
     IntrusivePtr<Settings> const& settings,
     OutputFileNameGenerator const& out_file_name_gen)
-    : m_ptrSettings(settings),
+    : m_ptrNextTask(next_task),
+      m_ptrSettings(settings),
       m_outFileNameGen(out_file_name_gen)
 {
 }
@@ -77,6 +80,16 @@ CacheDrivenTask::processScaled(
     QRectF const& content_rect, QRectF const& outer_rect,
     AbstractFilterDataCollector* collector)
 {
+    if (m_ptrNextTask)
+    {
+        QString const out_file_path(m_outFileNameGen.filePathFor(page_info.id()));
+        if (QFileInfo(out_file_path).exists())
+        {
+            m_ptrNextTask->process(page_info, collector);
+            return;
+        }
+    }
+
     if (ThumbnailCollector* thumb_col = dynamic_cast<ThumbnailCollector*>(collector))
     {
 

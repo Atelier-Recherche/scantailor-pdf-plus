@@ -2517,6 +2517,211 @@ p, li { white-space: pre-wrap; }
     </message>
 </context>
 <context>
+    <name>pdf_export::Filter</name>
+    <message>
+        <source>Export PDF</source>
+        <translation>Export PDF</translation>
+    </message>
+</context>
+<context>
+    <name>pdf_export::OptionsWidget</name>
+    <message>
+        <source>Export PDF</source>
+        <translation>Export PDF</translation>
+    </message>
+    <message>
+        <source>PDF files (*.pdf)</source>
+        <translation>Fichiers PDF (*.pdf)</translation>
+    </message>
+    <message>
+        <source>Page size: unknown</source>
+        <translation>Taille de page : inconnue</translation>
+    </message>
+    <message>
+        <source>Page size: unknown (run Output first)</source>
+        <translation>Taille de page : inconnue (lancez d&apos;abord Sortie)</translation>
+    </message>
+    <message>
+        <source>Page size: %1 × %2 mm</source>
+        <translation>Taille de page : %1 × %2 mm</translation>
+    </message>
+    <message>
+        <source>Output DPI: unknown</source>
+        <translation>DPI de Sortie : inconnu</translation>
+    </message>
+    <message>
+        <source>Output DPI: %1</source>
+        <translation>DPI de Sortie : %1</translation>
+    </message>
+    <message>
+        <source>Output DPI: %1 × %2</source>
+        <translation>DPI de Sortie : %1 × %2</translation>
+    </message>
+    <message>
+        <source>Estimated PDF size: —</source>
+        <translation>Poids PDF estimé : —</translation>
+    </message>
+    <message>
+        <source>Output TIFF total: —</source>
+        <translation>Total TIFF de sortie : —</translation>
+    </message>
+    <message>
+        <source>Output TIFF total: %1</source>
+        <translation>Total TIFF de sortie : %1</translation>
+    </message>
+    <message>
+        <source>Estimated PDF size: unknown (no Output TIFF yet)</source>
+        <translation>Poids PDF estimé : inconnu (pas encore de TIFF de sortie)</translation>
+    </message>
+    <message>
+        <source>Estimated PDF size: %1</source>
+        <translation>Poids PDF estimé : %1</translation>
+    </message>
+    <message>
+        <source>Estimated PDF size: ~%1</source>
+        <translation>Poids PDF estimé : ~%1</translation>
+    </message>
+    <message>
+        <source> (%1 pages missing)</source>
+        <translation> (%1 pages manquantes)</translation>
+    </message>
+    <message>
+        <source>Please choose an output file.</source>
+        <translation>Veuillez choisir un fichier de sortie.</translation>
+    </message>
+    <message>
+        <source>Exporting PDF…</source>
+        <translation>Export PDF…</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <source>PDF size: %1</source>
+        <translation>Poids du PDF : %1</translation>
+    </message>
+    <message>
+        <source>PDF exported successfully:
+%1
+Size: %2</source>
+        <translation>PDF exporté avec succès :
+%1
+Poids : %2</translation>
+    </message>
+    <message>
+        <source>PDF export failed.</source>
+        <translation>Échec de l&apos;export PDF.</translation>
+    </message>
+</context>
+<context>
+    <name>PdfExportOptionsWidget</name>
+    <message>
+        <source>PDF file</source>
+        <translation>Fichier PDF</translation>
+    </message>
+    <message>
+        <source>Browse…</source>
+        <translation>Parcourir…</translation>
+    </message>
+    <message>
+        <source>Size and resolution</source>
+        <translation>Taille et résolution</translation>
+    </message>
+    <message>
+        <source>Image DPI:</source>
+        <translation>DPI image :</translation>
+    </message>
+    <message>
+        <source>Real pixel density after resampling. 0 keeps the native Output resolution. A value below the Output DPI shrinks the file.</source>
+        <translation>Densité réelle des pixels après rééchantillonnage. 0 conserve la résolution native de Sortie. Une valeur sous le DPI de Sortie réduit le fichier.</translation>
+    </message>
+    <message>
+        <source>Native</source>
+        <translation>Native</translation>
+    </message>
+    <message>
+        <source>Declared DPI:</source>
+        <translation>DPI déclaré :</translation>
+    </message>
+    <message>
+        <source>Declared pixels per inch for print / OCR. Does not change file size by itself.</source>
+        <translation>Pixels par pouce déclarés pour l&apos;impression / l&apos;OCR. Ne change pas le poids du fichier à lui seul.</translation>
+    </message>
+    <message>
+        <source>Page scale:</source>
+        <translation>Échelle de page :</translation>
+    </message>
+    <message>
+        <source>Output DPI: —</source>
+        <translation>DPI de Sortie : —</translation>
+    </message>
+    <message>
+        <source>Page size: —</source>
+        <translation>Taille de page : —</translation>
+    </message>
+    <message>
+        <source>Compression</source>
+        <translation>Compression</translation>
+    </message>
+    <message>
+        <source>Color mode:</source>
+        <translation>Mode couleur :</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Auto</translation>
+    </message>
+    <message>
+        <source>Grayscale</source>
+        <translation>Niveaux de gris</translation>
+    </message>
+    <message>
+        <source>Black &amp; white</source>
+        <translation>Noir et blanc</translation>
+    </message>
+    <message>
+        <source>JPEG quality:</source>
+        <translation>Qualité JPEG :</translation>
+    </message>
+    <message>
+        <source>JPEG chroma:</source>
+        <translation>Chrominance JPEG :</translation>
+    </message>
+    <message>
+        <source>4:2:0 (smaller)</source>
+        <translation>4:2:0 (plus léger)</translation>
+    </message>
+    <message>
+        <source>4:4:4 (sharper)</source>
+        <translation>4:4:4 (plus net)</translation>
+    </message>
+    <message>
+        <source>File size</source>
+        <translation>Poids du fichier</translation>
+    </message>
+    <message>
+        <source>Estimated PDF size: —</source>
+        <translation>Poids PDF estimé : —</translation>
+    </message>
+    <message>
+        <source>Output TIFF total: —</source>
+        <translation>Total TIFF de sortie : —</translation>
+    </message>
+    <message>
+        <source>Recalculate size</source>
+        <translation>Recalculer le poids</translation>
+    </message>
+    <message>
+        <source>Image DPI is a real resolution based on the Output pixels. Native keeps every Output pixel. Black &amp; white pages stay sharp and skip JPEG.</source>
+        <translation>Le DPI image est une résolution réelle, calculée sur les pixels de Sortie. Native conserve tous les pixels de Sortie. Les pages noir et blanc restent nettes et n&apos;utilisent pas le JPEG.</translation>
+    </message>
+    <message>
+        <source>Export PDF</source>
+        <translation>Exporter le PDF</translation>
+    </message>
+</context>
+<context>
     <name>output::Filter</name>
     <message>
         <location filename="../stages/output/Filter.cpp" line="70"/>

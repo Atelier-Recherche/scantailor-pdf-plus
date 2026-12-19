@@ -43,6 +43,8 @@
 
 #include "CommandLine.h"
 #include "ImageViewTab.h"
+#include "stages/pdf_export/Task.h"
+#include "stages/pdf_export/CacheDrivenTask.h"
 
 namespace output
 {
@@ -230,6 +232,7 @@ Filter::loadSettings(ProjectReader const& reader, QDomElement const& filters_el)
 IntrusivePtr<Task>
 Filter::createTask(
     PageId const& page_id,
+    IntrusivePtr<pdf_export::Task> const& next_task,
     IntrusivePtr<ThumbnailPixmapCache> const& thumbnail_cache,
     OutputFileNameGenerator const& out_file_name_gen,
     bool const batch, bool const debug)
@@ -239,7 +242,7 @@ Filter::createTask(
         lastTab = m_ptrOptionsWidget->lastTab();
     return IntrusivePtr<Task>(
                new Task(
-                   IntrusivePtr<Filter>(this), m_ptrSettings,
+                   IntrusivePtr<Filter>(this), next_task, m_ptrSettings,
                    thumbnail_cache, page_id, out_file_name_gen,
                    lastTab, batch, debug
                )
@@ -247,10 +250,12 @@ Filter::createTask(
 }
 
 IntrusivePtr<CacheDrivenTask>
-Filter::createCacheDrivenTask(OutputFileNameGenerator const& out_file_name_gen)
+Filter::createCacheDrivenTask(
+    IntrusivePtr<pdf_export::CacheDrivenTask> const& next_task,
+    OutputFileNameGenerator const& out_file_name_gen)
 {
     return IntrusivePtr<CacheDrivenTask>(
-               new CacheDrivenTask(m_ptrSettings, out_file_name_gen)
+               new CacheDrivenTask(next_task, m_ptrSettings, out_file_name_gen)
            );
 }
 

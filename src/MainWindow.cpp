@@ -61,7 +61,6 @@
 #include "LoadFilesStatusDialog.h"
 #include "SettingsDialog.h"
 #include "PdfAssembler.h"
-#include "PdfExportDialog.h"
 #include "AbstractRelinker.h"
 #include "RelinkingDialog.h"
 #include "OutOfMemoryHandler.h"
@@ -84,6 +83,10 @@
 #include "stages/output/Filter.h"
 #include "stages/output/Task.h"
 #include "stages/output/CacheDrivenTask.h"
+#include "stages/pdf_export/Filter.h"
+#include "stages/pdf_export/Task.h"
+#include "stages/pdf_export/CacheDrivenTask.h"
+#include "stages/pdf_export/Settings.h"
 #include "acceleration/DefaultAccelerationProvider.h"
 #include "LoadFileTask.h"
 #include "CompositeCacheDrivenTask.h"
@@ -371,6 +374,16 @@ MainWindow::switchToNewProject(
     {
         project_reader->readFilterSettings(m_ptrStages->filters());
     }
+#ifdef ENABLE_PDF_EXPORT
+    if (m_ptrStages->pdfExportFilterIdx() >= 0)
+    {
+        m_ptrStages->pdfExportFilter()->setExportContext(
+            pages, m_outFileNameGen,
+            m_ptrStages->outputFilter()->getSettings(),
+            m_ptrStages->pageLayoutFilter()->getSettings()
+        );
+    }
+#endif
 
     // Connect the filter list model to the view and select
     // the first item.
@@ -1405,9 +1418,12 @@ MainWindow::filterResult(BackgroundTaskPtr const& task, FilterResultPtr const& r
         if (m_ptrBatchQueue->allProcessed())
         {
 #ifdef ENABLE_PDF_EXPORT
-            if (m_curFilter >= m_ptrStages->outputFilterIdx())
+            if (m_ptrStages->pdfExportFilterIdx() >= 0
+                && m_curFilter == m_ptrStages->pdfExportFilterIdx())
             {
+                stopBatchProcessing();
                 exportToPdf();
+                return;
             }
 #endif
             stopBatchProcessing();
@@ -1718,49 +1734,18 @@ MainWindow::openSettingsDialog()
 void
 MainWindow::exportToPdf()
 {
-    if (!isProjectLoaded())
+    if (!isProjectLoaded() || m_ptrStages->pdfExportFilterIdx() < 0)
     {
         return;
     }
 
-    PageSequence const ordered_pages(m_ptrPages->toPageSequence(PAGE_VIEW));
-    QString const default_path(
-        PdfAssembler::defaultOutputPath(ordered_pages, m_outFileNameGen)
-    );
-
-    PdfExportDialog dialog(default_path, this);
-    if (dialog.exec() != QDialog::Accepted)
+    if (m_curFilter != m_ptrStages->pdfExportFilterIdx())
     {
+        filterList->selectRow(m_ptrStages->pdfExportFilterIdx());
         return;
     }
 
-    QString error_msg;
-    bool const ok = PdfAssembler::exportMultipage(
-        ordered_pages,
-        m_outFileNameGen,
-        dialog.outputPath(),
-        dialog.options(),
-        &error_msg
-    );
-
-    if (ok)
-    {
-        QMessageBox::information(
-            this,
-            tr("Export to PDF"),
-            tr("PDF exported successfully:\n%1").arg(dialog.outputPath())
-        );
-    }
-    else
-    {
-        QMessageBox::warning(
-            this,
-            tr("Export to PDF"),
-            error_msg.isEmpty()
-                ? tr("PDF export failed.")
-                : error_msg
-        );
-    }
+    m_ptrStages->pdfExportFilter()->exportPdf();
 }
 #else
 void
@@ -1983,7 +1968,12 @@ MainWindow::loadPageInteractive(PageInfo const& page)
 
     m_ptrInteractiveQueue->cancelAndClear();
 
-    if (isOutputFilter() && !checkReadyForOutput(&page.id()))
+    if ((isOutputFilter()
+#ifdef ENABLE_PDF_EXPORT
+         || (m_ptrStages->pdfExportFilterIdx() >= 0
+             && m_curFilter == m_ptrStages->pdfExportFilterIdx())
+#endif
+        ) && !checkReadyForOutput(&page.id()))
     {
         filterList->setBatchProcessingPossible(false);
 
@@ -2394,16 +2384,28 @@ MainWindow::createCompositeTask(
     IntrusivePtr<select_content::Task> select_content_task;
     IntrusivePtr<page_layout::Task> page_layout_task;
     IntrusivePtr<output::Task> output_task;
+    IntrusivePtr<pdf_export::Task> pdf_export_task;
 
     if (batch)
     {
         debug = false;
     }
 
+#ifdef ENABLE_PDF_EXPORT
+    if (m_ptrStages->pdfExportFilterIdx() >= 0
+        && last_filter_idx >= m_ptrStages->pdfExportFilterIdx())
+    {
+        pdf_export_task = m_ptrStages->pdfExportFilter()->createTask(
+                              page.id(), m_ptrThumbnailCache, m_outFileNameGen, batch
+                          );
+        debug = false;
+    }
+#endif
     if (last_filter_idx >= m_ptrStages->outputFilterIdx())
     {
         output_task = m_ptrStages->outputFilter()->createTask(
-                          page.id(), m_ptrThumbnailCache, m_outFileNameGen, batch, debug
+                          page.id(), pdf_export_task,
+                          m_ptrThumbnailCache, m_outFileNameGen, batch, debug
                       );
         debug = false;
     }
@@ -2462,11 +2464,20 @@ MainWindow::createCompositeCacheDrivenTask(int const last_filter_idx)
     IntrusivePtr<select_content::CacheDrivenTask> select_content_task;
     IntrusivePtr<page_layout::CacheDrivenTask> page_layout_task;
     IntrusivePtr<output::CacheDrivenTask> output_task;
+    IntrusivePtr<pdf_export::CacheDrivenTask> pdf_export_task;
 
+#ifdef ENABLE_PDF_EXPORT
+    if (m_ptrStages->pdfExportFilterIdx() >= 0
+        && last_filter_idx >= m_ptrStages->pdfExportFilterIdx())
+    {
+        pdf_export_task = m_ptrStages->pdfExportFilter()
+                          ->createCacheDrivenTask(m_outFileNameGen);
+    }
+#endif
     if (last_filter_idx >= m_ptrStages->outputFilterIdx())
     {
         output_task = m_ptrStages->outputFilter()
-                      ->createCacheDrivenTask(m_outFileNameGen);
+                      ->createCacheDrivenTask(pdf_export_task, m_outFileNameGen);
     }
     if (last_filter_idx >= m_ptrStages->pageLayoutFilterIdx())
     {

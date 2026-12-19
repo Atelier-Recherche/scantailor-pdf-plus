@@ -64,6 +64,7 @@
 #include "ErrorWidget.h"
 #include "imageproc/BinaryImage.h"
 #include "imageproc/PolygonUtils.h"
+#include "stages/pdf_export/Task.h"
 
 #include "CommandLine.h"
 
@@ -123,11 +124,13 @@ private:
 
 
 Task::Task(IntrusivePtr<Filter> const& filter,
+           IntrusivePtr<pdf_export::Task> const& next_task,
            IntrusivePtr<Settings> const& settings,
            IntrusivePtr<ThumbnailPixmapCache> const& thumbnail_cache,
            PageId const& page_id, OutputFileNameGenerator const& out_file_name_gen,
            ImageViewTab const last_tab, bool const batch, bool const debug)
     : m_ptrFilter(filter),
+      m_ptrNextTask(next_task),
       m_ptrSettings(settings),
       m_ptrThumbnailCache(thumbnail_cache),
       m_pageId(page_id),
@@ -344,8 +347,10 @@ Task::processScaled(
         ColorParams color_params(params.colorParams());
         color_params.setMetricsOptions(generator.metrics);
         m_ptrSettings->setColorParams(m_pageId, color_params);
-        OptionsWidget* const opt_widget = m_ptrFilter->optionsWidget();
-        opt_widget->preUpdateUI(m_pageId);
+        if (OptionsWidget* const opt_widget = m_ptrFilter->optionsWidget())
+        {
+            opt_widget->preUpdateUI(m_pageId);
+        }
 
         if (write_speckles_file && speckles_img.isNull())
         {
@@ -431,6 +436,11 @@ Task::processScaled(
         // amount of time, we only do it if we are sure we'll need it.
         // Otherwise it will get constructed on demand.
         despeckle_visualization = despeckle_state.visualize(accel_ops);
+    }
+
+    if (m_ptrNextTask)
+    {
+        return m_ptrNextTask->process(status, accel_ops);
     }
 
     if (!CommandLine::get().isGui())

@@ -288,7 +288,10 @@ OutputGenerator::process(
         // This page doesn't have a content box. Output a blank white image.
 
         QImage res(m_outRect.size(), QImage::Format_Mono);
-        res.fill(1);
+        res.setColorCount(2);
+        res.setColor(0, 0xffffffff);
+        res.setColor(1, 0xff000000);
+        res.fill(0);
 
         if (out_auto_picture_mask)
         {

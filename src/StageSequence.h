@@ -29,6 +29,10 @@
 #include "stages/select_content/Filter.h"
 #include "stages/page_layout/Filter.h"
 #include "stages/output/Filter.h"
+#include "config.h"
+#ifdef ENABLE_PDF_EXPORT
+#include "stages/pdf_export/Filter.h"
+#endif
 #include <vector>
 
 class PageId;
@@ -94,6 +98,13 @@ public:
         return m_ptrOutputFilter;
     }
 
+#ifdef ENABLE_PDF_EXPORT
+    IntrusivePtr<pdf_export::Filter> const& pdfExportFilter() const
+    {
+        return m_ptrPdfExportFilter;
+    }
+#endif
+
     int fixOrientationFilterIdx() const
     {
         return m_fixOrientationFilterIdx;
@@ -123,6 +134,11 @@ public:
     {
         return m_outputFilterIdx;
     }
+
+    int pdfExportFilterIdx() const
+    {
+        return m_pdfExportFilterIdx;
+    }
 private:
     IntrusivePtr<fix_orientation::Filter> m_ptrFixOrientationFilter;
     IntrusivePtr<page_split::Filter> m_ptrPageSplitFilter;
@@ -130,6 +146,9 @@ private:
     IntrusivePtr<select_content::Filter> m_ptrSelectContentFilter;
     IntrusivePtr<page_layout::Filter> m_ptrPageLayoutFilter;
     IntrusivePtr<output::Filter> m_ptrOutputFilter;
+#ifdef ENABLE_PDF_EXPORT
+    IntrusivePtr<pdf_export::Filter> m_ptrPdfExportFilter;
+#endif
     std::vector<FilterPtr> m_filters;
     int m_fixOrientationFilterIdx;
     int m_pageSplitFilterIdx;
@@ -137,6 +156,7 @@ private:
     int m_selectContentFilterIdx;
     int m_pageLayoutFilterIdx;
     int m_outputFilterIdx;
+    int m_pdfExportFilterIdx;
 };
 
 #endif

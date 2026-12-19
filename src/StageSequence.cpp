@@ -28,6 +28,9 @@ StageSequence::StageSequence(IntrusivePtr<ProjectPages> const& pages,
       m_ptrSelectContentFilter(new select_content::Filter(page_selection_accessor)),
       m_ptrPageLayoutFilter(new page_layout::Filter(pages, page_selection_accessor)),
       m_ptrOutputFilter(new output::Filter(page_selection_accessor))
+#ifdef ENABLE_PDF_EXPORT
+    , m_ptrPdfExportFilter(new pdf_export::Filter(pages, page_selection_accessor))
+#endif
 {
     m_fixOrientationFilterIdx = m_filters.size();
     m_filters.push_back(m_ptrFixOrientationFilter);
@@ -46,6 +49,12 @@ StageSequence::StageSequence(IntrusivePtr<ProjectPages> const& pages,
 
     m_outputFilterIdx = m_filters.size();
     m_filters.push_back(m_ptrOutputFilter);
+
+    m_pdfExportFilterIdx = -1;
+#ifdef ENABLE_PDF_EXPORT
+    m_pdfExportFilterIdx = m_filters.size();
+    m_filters.push_back(m_ptrPdfExportFilter);
+#endif
 }
 
 void
